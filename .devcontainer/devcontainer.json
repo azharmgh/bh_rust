@@ -1,0 +1,22 @@
+{
+  "name": "Black Hat Rust Lab",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {},
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml",
+        "serayuzgur.crates"
+      ]
+    }
+  },
+  "postCreateCommand": "apt-get update && apt-get install -y dnsutils nmap iputils-ping net-tools && rustup component add clippy rustfmt && rustup target add wasm32-unknown-unknown && cargo install cargo-fuzz wasm-pack",
+  "remoteUser": "root"
+}

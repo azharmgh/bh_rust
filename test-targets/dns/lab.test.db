@@ -1,0 +1,7 @@
+$ORIGIN lab.test.
+@       IN SOA  ns.lab.test. admin.lab.test. 2024010100 3600 600 86400 60
+        IN NS   ns.lab.test.
+ns      IN A    172.28.0.53
+www     IN A    172.28.0.80
+target  IN A    172.28.0.90
+dev     IN A    172.28.0.10

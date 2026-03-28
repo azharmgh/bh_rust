@@ -1,0 +1,48 @@
+services:
+  dev:
+    image: rust:latest
+    volumes:
+      - ..:/workspace:cached
+    working_dir: /workspace
+    cap_add:
+      - SYS_PTRACE
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - seccomp:unconfined
+    dns:
+      - 172.28.0.53
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.10
+    command: sleep infinity
+
+  webserver:
+    image: nginx:alpine
+    volumes:
+      - ../test-targets/web:/usr/share/nginx/html:ro
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.80
+
+  dns:
+    image: coredns/coredns
+    volumes:
+      - ../test-targets/dns:/etc/coredns:ro
+    command: -conf /etc/coredns/Corefile
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.53
+
+  vulnerable:
+    image: vulnerables/web-dvwa
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.90
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

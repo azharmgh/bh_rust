@@ -12,6 +12,7 @@ services:
       - seccomp:unconfined
     dns:
       - 172.28.0.53
+      - 8.8.8.8
     networks:
       labnet:
         ipv4_address: 172.28.0.10

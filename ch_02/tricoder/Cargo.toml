@@ -1,0 +1,13 @@
+[package]
+name = "tricoder"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+reqwest = { version = "0.13", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+futures = "0.3"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+trust-dns-resolver = { version = "0.23", features = ["tokio-runtime"] }

@@ -17,6 +17,6 @@
       ]
     }
   },
-  "postCreateCommand": "apt-get update && apt-get install -y dnsutils nmap iputils-ping net-tools && rustup component add clippy rustfmt && rustup target add wasm32-unknown-unknown && cargo install cargo-fuzz wasm-pack",
+  "postCreateCommand": "apt-get update && apt-get install -y dnsutils nmap iputils-ping net-tools && rustup component add clippy rustfmt && rustup target add wasm32-unknown-unknown && cargo install cargo-fuzz wasm-pack cargo-audit",
   "remoteUser": "root"
 }

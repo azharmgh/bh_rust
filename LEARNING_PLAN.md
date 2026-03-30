@@ -5,35 +5,35 @@
 ### Chapter 1: Introduction
 **Goal**: Set up Rust, understand offensive security landscape, build first program.
 
-- [ ] Install Rust toolchain (`rustup`, `cargo`, `clippy`, `rustfmt`)
-- [ ] Read: Types of attacks, kill chain phases, attacker profiles
-- [ ] Rust concepts: ownership, borrowing, `Result`, `match`, basic I/O
-- [ ] **Project**: Build a SHA-1 hash cracker
+- [x] Install Rust toolchain (`rustup`, `cargo`, `clippy`, `rustfmt`)
+- [x] Read: Types of attacks, kill chain phases, attacker profiles
+- [x] Rust concepts: ownership, borrowing, `Result`, `match`, basic I/O
+- [x] **Project**: Build a SHA-1 hash cracker
   - Parse CLI args with `std::env`
   - Read wordlist with `BufReader`
   - Hash and compare with `sha-1` crate
-- [ ] **Challenge**: Extend cracker to support MD5 and SHA-256
+- [x] **Challenge**: Extend cracker to support MD5 and SHA-256
 
 ### Chapter 2: Multi-threaded Attack Surface Discovery
 **Goal**: Learn concurrency fundamentals through building a scanner.
 
-- [ ] Read: Passive vs active recon, OSINT, subdomain enumeration
-- [ ] Rust concepts: `std::thread`, `Arc`, `Mutex`, error handling patterns
-- [ ] Understand `thiserror` (libraries) vs `anyhow` (binaries)
-- [ ] **Project**: Multi-threaded port scanner + subdomain enumerator
+- [x] Read: Passive vs active recon, OSINT, subdomain enumeration
+- [x] Rust concepts: `std::thread`, `Arc`, `Mutex`, error handling patterns
+- [x] Understand `thiserror` (libraries) vs `anyhow` (binaries)
+- [x] **Project**: Multi-threaded port scanner + subdomain enumerator
   - Query crt.sh for subdomains
   - Scan ports with threadpool
   - Combine results
-- [ ] **Challenge**: Add banner grabbing to the port scanner
+- [x] **Challenge**: Add banner grabbing to the port scanner
 
 ### Chapter 3: Going Full Speed with Async
 **Goal**: Understand async Rust and convert threaded code to async.
 
-- [ ] Read: Cooperative vs preemptive scheduling, Futures, runtimes
-- [ ] Rust concepts: `async`/`await`, `tokio` (spawn, channels, select)
-- [ ] Understand: `spawn_blocking`, `oneshot`, `mpsc`, `broadcast`, `watch`
-- [ ] **Project**: Port the scanner to async with tokio
-- [ ] **Challenge**: Add timeout handling and rate limiting
+- [x] Read: Cooperative vs preemptive scheduling, Futures, runtimes
+- [x] Rust concepts: `async`/`await`, `tokio` (spawn, channels, select)
+- [x] Understand: `spawn_blocking`, `oneshot`, `mpsc`, `broadcast`, `watch`
+- [x] **Project**: Port the scanner to async with tokio
+- [x] **Challenge**: Add timeout handling and rate limiting
 
 ---
 
@@ -159,7 +159,7 @@
 
 | Phase | Chapters | Status |
 |-------|----------|--------|
-| 1 - Foundations | 1, 2, 3 | Not started |
+| 1 - Foundations | 1, 2, 3 | **Complete** |
 | 2 - Architecture & OSINT | 4, 5 | Not started |
 | 3 - Vulnerability Research | 6, 7, 8 | Not started |
 | 4 - Offensive Tooling | 9, 10, 11 | Not started |

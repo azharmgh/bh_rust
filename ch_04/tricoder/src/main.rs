@@ -8,7 +8,9 @@ mod dns;
 mod error;
 mod modules;
 mod ports;
+
 pub use error::Error;
+
 
 fn main() -> Result<()> {
     // SAFETY: called before any threads are spawned, so no data race is possible.

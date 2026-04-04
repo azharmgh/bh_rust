@@ -1,2 +1,29 @@
 mod dotenv;
-pub use dotenv::module as dotenv_module;// HTTP vulnerability modules will be added in later steps
+mod ds_store;
+mod git_head;
+mod etcd_unauthenticated;
+mod gitlab_open_registrations;
+mod git_directory;
+mod elasticsearch;
+mod prometheus;
+mod traefik;
+mod kibana;
+mod git_config;
+mod directory_listing;
+mod cve_2017_9506;
+mod cve_2018_7600;
+
+pub use dotenv::module as dotenv_module;
+pub use ds_store::module as ds_store_module;
+pub use git_head::module as git_head_module;
+pub use etcd_unauthenticated::module as etc_unauthenticated_module;
+pub use gitlab_open_registrations::module as gitlab_open_registration_module;
+pub use git_directory::module as git_directory_module;
+pub use elasticsearch::module as elasticsearch_module;
+pub use prometheus::module as prometheus_module;
+pub use traefik::module as traefik_module;
+pub use kibana::module as kibana_module;
+pub use git_config::module as git_config_module;
+pub use directory_listing::module as directory_listing_module;
+pub use cve_2017_9506::module as cve_2017_9506_module;
+pub use cve_2018_7600::module as cve_2018_7600_module;

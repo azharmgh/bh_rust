@@ -11,5 +11,17 @@
         <li><a href="/page2.html">Page 2</a></li>
         <li><a href="/secret/">Secret Directory</a></li>
     </ul>
+
+    <!-- Vulnerable endpoints for Ch04 HTTP module testing -->
+    <!--
+        /.env                - dotenv file disclosure
+        /.DS_Store           - macOS DS_Store file disclosure
+        /.git/HEAD           - git HEAD disclosure
+        /.git/config         - git config disclosure (contains branch/remote info)
+        /.git/               - git directory listing (HEAD, refs, config, index, objects)
+        /version             - etcd unauthenticated access (fake etcd /version response)
+        /elasticsearch       - Elasticsearch unauthenticated access (fake root response)
+        /                    - directory listing (autoindex enabled, detected by "Index of" title)
+    -->
 </body>
 </html>

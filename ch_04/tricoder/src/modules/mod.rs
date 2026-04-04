@@ -29,7 +29,17 @@ pub enum HttpFinding {
     DotEnvFileDisclosure(String),
     DsStoreFileDisclosure(String),
     DirectoryListingDisclosure(String),
-    // ... (add variants as you build modules)
+    GitHeadDisclosure(String),
+    EtcUnauthenticatedAccess(String),
+    GitLabOpenRegistration(String),
+    GitDirectoryDisclosure(String),
+    ElasticsearchUnauthenticatedAccess(String),
+    PrometheusDashboardExposed(String),
+    TraefikDashboardExposed(String),
+    KibanaUnauthenticatedAccess(String),
+    GitConfigDisclosure(String),
+    CveJiraSsrf(String),
+    CveDrupalgeddon2(String),
 }
 
 // ---- Module structs ----
@@ -55,7 +65,20 @@ pub fn all_subdomains_modules() -> Vec<SubdomainModule> {
 }
 
 pub fn all_http_modules() -> Vec<HttpModule> {
-     vec![
+    vec![
         http::dotenv_module(),
+        http::ds_store_module(),
+        http::git_head_module(),
+        http::etc_unauthenticated_module(),
+        http::gitlab_open_registration_module(),
+        http::git_directory_module(),
+        http::elasticsearch_module(),
+        http::prometheus_module(),
+        http::traefik_module(),
+        http::kibana_module(),
+        http::git_config_module(),
+        http::directory_listing_module(),
+        http::cve_2017_9506_module(),
+        http::cve_2018_7600_module(),
     ]
 }

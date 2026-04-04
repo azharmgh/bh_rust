@@ -5,3 +5,4 @@ ns      IN A    172.28.0.53
 www     IN A    172.28.0.80
 target  IN A    172.28.0.90
 dev     IN A    172.28.0.10
+elastic IN A    172.28.0.91

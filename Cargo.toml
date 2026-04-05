@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = [
+    "ch_01/sha1_cracker",
+    "ch_02/tricoder",
+    "ch_04/tricoder",
+    "ch_05/crawler",
+]

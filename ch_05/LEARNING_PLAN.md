@@ -432,7 +432,7 @@ pub trait Spider: Send + Sync {
 
 **`type Item: Send`** — An associated type. Each spider declares what kind of data it produces. `GitHubSpider` sets `type Item = GitHubUser`, `CveSpider` sets `type Item = Cve`. The `: Send` bound ensures items can travel through `mpsc` channels to processor workers on other tasks. See the "Deep Dive: Associated Types" section above for why this is an associated type rather than a generic parameter.
 
-**`fn name(&self) -> &str`** — Identifies the spider (e.g., `"github"`, `"cvedetails"`). Returns a borrowed `&str` instead of an owned `String` — the name is typically a string literal (`"github"`), so returning a reference avoids an unnecessary heap allocation on every call.
+**`fn name(&self) -> &str`** — Identifies the spider (e.g., `"github"`, `"cvedetails"`). Returns a borrowed `&str` instead of an owned `String` — the name is typically a string literal, so returning a reference avoids an unnecessary heap allocation on every call.
 
 **`fn start_urls(&self) -> Vec<String>`** — The seed URLs where crawling begins. The scheduler feeds these into the scraper pipeline first. As scrape results come back with new URLs, the scheduler queues those too — but everything starts from these seeds.
 
@@ -760,7 +760,7 @@ What to implement:
 
 3. Match on spider name:
    - "github" => create GitHubSpider (Step 9), PrintProcessor, run crawler
-   - "cvedetails" => create CveDetailsSpider (Step 10), PrintProcessor, run crawler
+   - "cvedetails" => create CveSpider (Step 10), PrintProcessor, run crawler
    - _ => return Error::InvalidSpider
 
 4. Crawler::new(Duration::from_millis(200), 2, 500)
@@ -830,72 +830,72 @@ headers.insert("Accept", HeaderValue::from_static("application/vnd.github.v3+jso
 
 ---
 
-### Step 10: Build the CVE Details Spider
+### Step 10: Build the CVE Spider
 
-**Goal:** Spider that scrapes CVE vulnerability data from cvedetails.com by parsing HTML tables.
+**Goal:** Spider that fetches recent CVE vulnerability data from the cve.circl.lu JSON API.
 
 **File:** `src/spiders/cvedetails.rs`
 
-This is the more complex spider — it parses HTML with the `select` crate.
+We use `https://cve.circl.lu/api/last` — a free, unauthenticated JSON API that returns
+the latest published CVEs in CVE 5.x format. Unlike cve.org (which is a JavaScript SPA
+and can't be scraped with reqwest), cve.circl.lu returns server-rendered JSON.
+
+This spider follows the same JSON-based pattern as the GitHub spider — no HTML parsing needed.
 
 ```
 What to implement:
 
-1. CveDetailsSpider struct:
-   - http_client: reqwest::Client (with 6s timeout)
+1. CveSpider struct:
+   - http_client: reqwest::Client (with 6s timeout, User-Agent)
 
-2. Cve struct (derive Debug, Clone):
-   - name: String (e.g., "CVE-2024-1234")
-   - url: String
+2. Cve struct (derive Debug, Clone, Serialize, Deserialize):
+   - cve_id: String (e.g., "CVE-2024-1234")
+   - summary: String
+   - cvss: Option<f64>
    - cwe_id: Option<String>
-   - cwe_url: Option<String>
-   - vulnerability_type: String
-   - publish_date: String
-   - update_date: String
-   - cvss_score: f32
-   - access: String
-   - complexity: String
+   - published: String
+   - modified: String
+   - references: Vec<String>
 
-3. Implement Spider for CveDetailsSpider:
+3. Raw JSON structs for deserialization (the API returns CVE 5.x format):
+   - CveRecord: the top-level object from /api/last
+     Fields: id (String), summary (String), cvss (Option<f64>),
+             cwe (Option<String>), Published (String), Modified (String),
+             references (Vec<String>)
+   Note: field names match the JSON keys from cve.circl.lu (e.g., "Published"
+   with capital P). Use #[serde(rename = "...")] or #[serde(alias = "...")] 
+   where field names don't match Rust conventions.
+
+4. Implement Spider for CveSpider:
    - name(): "cvedetails"
-   - start_urls(): a CVE listing page URL from cvedetails.com
+   - start_urls(): vec!["https://cve.circl.lu/api/last"]
    - scrape(url):
-     a. GET the URL, read response as text
-     b. Parse HTML using select::document::Document::from(body.as_str())
-     c. Find the table rows: document.find(Name("table").and(Class("searchresults")))
-        then iterate .find(Name("tr"))
-     d. For each row, extract cells with .find(Name("td"))
-     e. Parse each cell into the Cve struct fields
-     f. Find pagination links: look for <a> tags with "page" in href
-     g. Normalize relative URLs to absolute URLs
-     h. Return items + pagination URLs in ScrapeResult
-
-4. normalize_url() helper function:
-   - If URL starts with "//": prepend "https:"
-   - If URL starts with "/": prepend "https://www.cvedetails.com"
-   - Otherwise: return as-is
+     a. GET the URL, parse response as Vec<CveRecord> using .json().await
+     b. Convert each CveRecord into a Cve item
+     c. No pagination — /api/last returns a single batch of recent CVEs
+     d. Return items with empty urls (no next pages to crawl)
 ```
 
-**New concept — HTML parsing with `select` crate:**
-```rust
-use select::document::Document;
-use select::predicate::{Name, Class, And};
+**Key API endpoint:**
+- `GET https://cve.circl.lu/api/last` — returns latest CVEs as a JSON array
 
-let document = Document::from(html.as_str());
-for row in document.find(Name("tr")) {
-    let cells: Vec<_> = row.find(Name("td")).collect();
-    if cells.len() >= 10 {
-        let name = cells[1].text().trim().to_string();
-        // ...
-    }
+**Example JSON record from the API:**
+```json
+{
+  "id": "CVE-2024-12345",
+  "summary": "A vulnerability in ...",
+  "cvss": 7.5,
+  "cwe": "CWE-79",
+  "Published": "2024-06-15T00:00:00",
+  "Modified": "2024-06-16T00:00:00",
+  "references": ["https://example.com/advisory"]
 }
 ```
 
 **Checklist:**
-- [ ] Create `CveDetailsSpider` struct
-- [ ] Define `Cve` struct
-- [ ] Implement `Spider` trait with HTML parsing
-- [ ] Implement `normalize_url()` helper
+- [ ] Create `CveSpider` struct with constructor
+- [ ] Define `Cve` and `CveRecord` structs with serde derives
+- [ ] Implement `Spider` trait with JSON parsing
 - [ ] `cargo build` passes
 - [ ] `cargo run -- run -s cvedetails` prints CVE data
 
@@ -997,7 +997,7 @@ pub struct LocalTestSpider {
 - [ ] `cargo build` — clean compile
 - [ ] `cargo run -- spiders` — lists all spiders
 - [ ] `cargo run -- run -s github` — crawls GitHub org members
-- [ ] `cargo run -- run -s cvedetails` — crawls CVE data
+- [ ] `cargo run -- run -s cvedetails` — crawls CVE data from cve.circl.lu
 - [ ] Verify SQLite database has results
 - [ ] Verify no busy-wait polling in crawler (grep for `sleep` — should only be the politeness delay)
 - [ ] Verify clean shutdown (no hanging tasks)

@@ -1,6 +1,6 @@
-use std::fmt::Debug;
 use super::Processor;
 use crate::Error;
+use std::fmt::Debug;
 
 pub struct PrintProcessor;
 

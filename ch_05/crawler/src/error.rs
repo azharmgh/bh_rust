@@ -1,11 +1,10 @@
 use thiserror::Error;
 
-
 #[derive(Error, Debug)]
 pub enum Error {
     #[error("Internal: {0}")]
     Internal(String),
-    
+
     #[error("Invalid spider: {0}")]
     InvalidSpider(String),
 
